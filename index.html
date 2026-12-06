@@ -202,15 +202,21 @@ h1,h2,.lbl,.feat h3,.brand span{-webkit-text-stroke:.55px currentColor;paint-ord
 </footer>
 
 <script>
-// Links de pagamento do PayPal, um por kit (cor vai na nota do pedido)
-const PAY={"1":"","2":"","3":""};
+// Checkout do PayPal (botão "Comprar agora" com o ID de vendedor; endereço de entrega obrigatório)
+const SELLER="H33J9YL7CQB7W";
+const KITS={"1":{n:"1 pack (6 clips)",v:"14.99"},"2":{n:"2 packs (12 clips)",v:"24.99"},"3":{n:"3 packs (18 clips)",v:"32.99"}};
+const BASE=location.href.replace(/[#?].*$/,'').replace(/index\.html$/,'');
 let k="2",c="White";
 const buy=document.getElementById('buy');
-function radio(groupId,attr,set){document.querySelectorAll('#'+groupId+' .kit').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#'+groupId+' .kit').forEach(x=>x.setAttribute('aria-checked',x===b));set(b.dataset[attr]);sync();}));}
+function radio(groupId,attr,set){document.querySelectorAll('#'+groupId+' .kit').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#'+groupId+' .kit').forEach(x=>x.setAttribute('aria-checked',x===b));set(b.dataset[attr]);}));}
 radio('kits','k',v=>k=v);radio('cores','c',v=>c=v);
-function sync(){buy.href=PAY[k]||'#';buy.dataset.cor=c;}
-buy.addEventListener('click',e=>{if(!PAY[k]){e.preventDefault();}});
-sync();
+buy.addEventListener('click',e=>{
+  e.preventDefault();
+  const f=document.createElement('form');f.method='post';f.action='https://www.paypal.com/cgi-bin/webscr';
+  const campos={cmd:'_xclick',business:SELLER,item_name:'Blue Rose Magnetic Under-Desk Cable Clips - '+KITS[k].n,item_number:'BR-CLIP-'+k+'-'+c.toUpperCase(),amount:KITS[k].v,currency_code:'USD',quantity:'1',no_shipping:'2',shipping:'0.00',on0:'Color',os0:c,no_note:'0',cn:'Order note (optional)',lc:'US',charset:'utf-8',return:BASE+'thanks.html',cancel_return:BASE,rm:'1'};
+  for(const [n,v] of Object.entries(campos)){const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i);}
+  document.body.appendChild(f);f.submit();
+});
 const foto=document.getElementById('foto');const hero=foto.src;
 document.querySelectorAll('#thumbs button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')==='true';document.querySelectorAll('#thumbs button').forEach(x=>x.setAttribute('aria-pressed','false'));if(on){foto.src=hero;}else{b.setAttribute('aria-pressed','true');foto.src=b.dataset.src;}}));
 // em telas pequenas, Detalhes e FAQ começam fechados (acordeão do mockup)
